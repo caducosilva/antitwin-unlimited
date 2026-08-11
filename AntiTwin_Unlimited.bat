@@ -28,7 +28,7 @@ set /p OPTION="Opcao (1 ou 2): "
 if "%OPTION%"=="2" (
     echo.
     echo Executando exclusao de todos os duplicados em: "%TARGET_FOLDER%"
-    python -u "%~dp0main.py" "%TARGET_FOLDER%" --delete
+    python -u "%~dp0main.py" "%TARGET_FOLDER%" --deletar
 ) else (
     echo.
     echo Executando simulacao em: "%TARGET_FOLDER%"

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-AntiTwin-Unlimited - High Performance Duplicate File Finder & Remover
-Author: Carlos Eduardo
-License: MIT License
+AntiTwin-Unlimited - Motor de Busca e Remoção de Arquivos Duplicados de Alta Performance
+Autor: Carlos Eduardo
+Licença: Licença MIT
 Copyright (c) 2026 Carlos Eduardo
 """
 
@@ -14,182 +14,184 @@ from pathlib import Path
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
-VERSION = "1.0.0"
+VERSAO = "1.0.0"
 
-def log(msg: str):
-    print(msg, flush=True)
+def log(mensagem: str):
+    """Exibe mensagens no terminal garantindo o envio imediato dos dados."""
+    print(mensagem, flush=True)
 
-def get_header_hash(filepath: Path) -> str:
-    """Reads first 64KB of file and computes MD5 header hash."""
+def obter_hash_cabecalho(caminho_arquivo: Path) -> str:
+    """Lê os primeiros 64KB do arquivo e gera o hash MD5 inicial."""
     try:
-        with open(filepath, 'rb') as f:
-            chunk = f.read(65536)
-            return hashlib.md5(chunk).hexdigest()
+        with open(caminho_arquivo, 'rb') as f:
+            bloco = f.read(65536)
+            return hashlib.md5(bloco).hexdigest()
     except Exception:
         return ""
 
-def get_full_hash(filepath: Path) -> str:
-    """Computes full MD5 hash of file in 1MB chunks."""
+def obter_hash_completo(caminho_arquivo: Path) -> str:
+    """Lê todo o conteúdo do arquivo em blocos de 1MB e gera o hash MD5 definitivo."""
     h = hashlib.md5()
     try:
-        with open(filepath, 'rb') as f:
-            while chunk := f.read(1048576):
-                h.update(chunk)
+        with open(caminho_arquivo, 'rb') as f:
+            while bloco := f.read(1048576):
+                h.update(bloco)
         return h.hexdigest()
     except Exception:
         return ""
 
-def select_file_to_keep(cluster: list) -> Path:
+def selecionar_arquivo_original(grupo: list) -> Path:
     """
-    Selects the best original file to keep from a group of identical files.
-    Priority Rules:
-    1. Prefer original file over numbered duplicate (e.g. 'file.mp4' over 'file_1.mp4')
-    2. Prefer shorter file path length
-    3. Prefer oldest creation / modification timestamp
+    Seleciona o melhor arquivo original a ser mantido em um grupo de arquivos idênticos.
+    Regras de Prioridade:
+    1. Dar preferência ao arquivo original em vez de cópias numeradas (ex: 'foto.jpg' em vez de 'foto_1.jpg')
+    2. Dar preferência ao caminho de arquivo mais curto
+    3. Dar preferência à data de criação/modificação mais antiga
     """
-    def key_func(p: Path):
-        stem = p.stem
-        has_number_suffix = 1 if '_' in stem and stem.split('_')[-1].isdigit() else 0
-        return (has_number_suffix, len(str(p)), p.stat().st_mtime)
+    def chave_ordenacao(p: Path):
+        nome_sem_ext = p.stem
+        tem_sufixo_numerico = 1 if '_' in nome_sem_ext and nome_sem_ext.split('_')[-1].isdigit() else 0
+        return (tem_sufixo_numerico, len(str(p)), p.stat().st_mtime)
 
-    sorted_cluster = sorted(cluster, key=key_func)
-    return sorted_cluster[0]
+    grupo_ordenado = sorted(grupo, key=chave_ordenacao)
+    return grupo_ordenado[0]
 
-def deduplicate_directory(target_dir: Path, dry_run: bool = True, max_workers: int = 16):
-    log("=" * 65)
-    log(f"  AntiTwin Unlimited v{VERSION} - High Performance Duplicate Remover")
-    log(f"  Author: Carlos Eduardo")
-    log(f"  Target Folder: {target_dir}")
-    log(f"  Mode: {'PREVIEW ONLY (Dry Run)' if dry_run else 'DELETE DUPLICATES'}")
-    log("=" * 65)
+def desduplicar_diretorio(diretorio_alvo: Path, apenas_simulacao: bool = True, max_trabalhadores: int = 16):
+    """Executa a desduplicação em 3 fases no diretório especificado."""
+    log("=" * 67)
+    log(f"  AntiTwin Unlimited v{VERSAO} - Remoção Otimizada de Duplicados")
+    log(f"  Autor: Carlos Eduardo")
+    log(f"  Pasta Alvo: {diretorio_alvo}")
+    log(f"  Modo: {'APENAS SIMULAÇÃO (Modo de Prévia)' if apenas_simulacao else 'EXCLUSÃO DEFINITIVA DE DUPLICADOS'}")
+    log("=" * 67)
 
-    if not target_dir.exists():
-        log(f"Error: Directory '{target_dir}' does not exist!")
+    if not diretorio_alvo.exists():
+        log(f"Erro: O diretório '{diretorio_alvo}' não foi encontrado!")
         return
 
-    start_time = time.time()
+    tempo_inicio = time.time()
     
-    # Phase 1: Group by file size
-    log("\n[Phase 1] Indexing file sizes...")
-    size_groups = defaultdict(list)
-    total_files = 0
+    # Fase 1: Agrupamento por Tamanho Exato
+    log("\n[Fase 1] Indexando tamanhos de arquivos...")
+    grupos_por_tamanho = defaultdict(list)
+    total_arquivos = 0
     total_bytes = 0
 
-    for root, dirs, files in os.walk(target_dir):
-        for f in files:
-            p = Path(root) / f
+    for raiz, diretarios, arquivos in os.walk(diretorio_alvo):
+        for arq in arquivos:
+            p = Path(raiz) / arq
             try:
-                sz = p.stat().st_size
-                if sz > 0:
-                    size_groups[sz].append(p)
-                    total_files += 1
-                    total_bytes += sz
+                tam = p.stat().st_size
+                if tam > 0:
+                    grupos_por_tamanho[tam].append(p)
+                    total_arquivos += 1
+                    total_bytes += tam
             except Exception:
                 pass
 
-    log(f"Scanned {total_files} total files ({total_bytes / (1024**3):.2f} GB).")
-    potential_duplicates = {sz: paths for sz, paths in size_groups.items() if len(paths) > 1}
-    candidate_count = sum(len(paths) for paths in potential_duplicates.values())
-    log(f"Found {candidate_count} candidate files across {len(potential_duplicates)} size groups.")
+    log(f"Mapeados {total_arquivos} arquivos no total ({total_bytes / (1024**3):.2f} GB).")
+    potenciais_duplicados = {tam: caminhos for tam, caminhos in grupos_por_tamanho.items() if len(caminhos) > 1}
+    total_candidatos = sum(len(caminhos) for caminhos in potenciais_duplicados.values())
+    log(f"Encontrados {total_candidatos} arquivos candidatos divididos em {len(potenciais_duplicados)} grupos de tamanho.")
 
-    if not potential_duplicates:
-        log("No duplicates found!")
+    if not potenciais_duplicados:
+        log("Nenhum arquivo duplicado encontrado!")
         return
 
-    # Phase 2: Header Hash (64KB)
-    log("\n[Phase 2] Computing 64KB header hashes (Parallel)...")
-    header_candidates = []
-    for sz, paths in potential_duplicates.items():
-        for p in paths:
-            header_candidates.append((p, sz))
+    # Fase 2: Hash do Cabeçalho (64KB em Paralelo)
+    log("\n[Fase 2] Calculando hashes dos primeiros 64KB (Processamento Paralelo)...")
+    candidatos_cabecalho = []
+    for tam, caminhos in potenciais_duplicados.items():
+        for p in caminhos:
+            candidatos_cabecalho.append((p, tam))
 
-    header_groups = defaultdict(list)
-    def check_header(item):
-        p, sz = item
-        hh = get_header_hash(p)
-        return (sz, hh), p
+    grupos_cabecalho = defaultdict(list)
+    def verificar_cabecalho(item):
+        p, tam = item
+        hh = obter_hash_cabecalho(p)
+        return (tam, hh), p
 
-    with ThreadPoolExecutor(max_workers=max_workers) as executor:
-        results = executor.map(check_header, header_candidates)
-        for key, p in results:
-            if key[1]:
-                header_groups[key].append(p)
+    with ThreadPoolExecutor(max_workers=max_trabalhadores) as executor:
+        resultados = executor.map(verificar_cabecalho, candidatos_cabecalho)
+        for chave, p in resultados:
+            if chave[1]:
+                grupos_cabecalho[chave].append(p)
 
-    potential_full = {k: paths for k, paths in header_groups.items() if len(paths) > 1}
-    full_candidate_count = sum(len(paths) for paths in potential_full.values())
-    log(f"Filtered down to {full_candidate_count} candidate files matching header hashes.")
+    potenciais_completos = {k: caminhos for k, caminhos in grupos_cabecalho.items() if len(caminhos) > 1}
+    total_candidatos_completos = sum(len(caminhos) for caminhos in potenciais_completos.values())
+    log(f"Filtrado para {total_candidatos_completos} arquivos que coincidem no cabeçalho.")
 
-    # Phase 3: Full Hash
-    log("\n[Phase 3] Computing full file hashes (Parallel)...")
-    full_candidates = []
-    for key, paths in potential_full.items():
-        for p in paths:
-            full_candidates.append(p)
+    # Fase 3: Hash Completo MD5 (Paralelo)
+    log("\n[Fase 3] Calculando hashes completos dos arquivos (Processamento Paralelo)...")
+    candidatos_completos = []
+    for chave, caminhos in potenciais_completos.items():
+        for p in caminhos:
+            candidatos_completos.append(p)
 
-    def check_full(p):
-        fh = get_full_hash(p)
+    def verificar_completo(p):
+        fh = obter_hash_completo(p)
         return fh, p
 
-    final_groups = defaultdict(list)
-    with ThreadPoolExecutor(max_workers=max_workers) as executor:
-        results = executor.map(check_full, full_candidates)
-        for fh, p in results:
+    grupos_finais = defaultdict(list)
+    with ThreadPoolExecutor(max_workers=max_trabalhadores) as executor:
+        resultados = executor.map(verificar_completo, candidatos_completos)
+        for fh, p in resultados:
             if fh:
-                final_groups[fh].append(p)
+                grupos_finais[fh].append(p)
 
-    duplicate_clusters = [paths for paths in final_groups.values() if len(paths) > 1]
+    grupos_duplicados = [caminhos for caminhos in grupos_finais.values() if len(caminhos) > 1]
     
-    files_to_delete = []
-    bytes_to_freed = 0
+    arquivos_para_deletar = []
+    bytes_para_liberar = 0
 
-    for cluster in duplicate_clusters:
-        keep_file = select_file_to_keep(cluster)
-        for p in cluster:
-            if p != keep_file:
-                files_to_delete.append(p)
-                bytes_to_freed += p.stat().st_size
+    for grupo in grupos_duplicados:
+        arquivo_manter = selecionar_arquivo_original(grupo)
+        for p in grupo:
+            if p != arquivo_manter:
+                arquivos_para_deletar.append(p)
+                bytes_para_liberar += p.stat().st_size
 
-    elapsed = time.time() - start_time
+    tempo_decorrido = time.time() - tempo_inicio
 
-    log("\n" + "=" * 65)
-    log("  SUMMARY OF RESULTS")
-    log("=" * 65)
-    log(f"  - Total Files Scanned: {total_files}")
-    log(f"  - Unique Duplicate Groups: {len(duplicate_clusters)}")
-    log(f"  - Duplicate Files to Remove: {len(files_to_delete)}")
-    log(f"  - Space to be Reclaimed: {bytes_to_freed / (1024**3):.2f} GB ({bytes_to_freed / (1024**2):.2f} MB)")
-    log(f"  - Time Elapsed: {elapsed:.2f} seconds")
-    log("=" * 65)
+    log("\n" + "=" * 67)
+    log("  RESUMO DOS RESULTADOS")
+    log("=" * 67)
+    log(f"  - Total de Arquivos Analisados: {total_arquivos}")
+    log(f"  - Grupos de Duplicados Identificados: {len(grupos_duplicados)}")
+    log(f"  - Arquivos Duplicados para Remover: {len(arquivos_para_deletar)}")
+    log(f"  - Espaço a ser Recuperado: {bytes_para_liberar / (1024**3):.2f} GB ({bytes_para_liberar / (1024**2):.2f} MB)")
+    log(f"  - Tempo Total de Processamento: {tempo_decorrido:.2f} segundos")
+    log("=" * 67)
 
-    if not files_to_delete:
-        log("No duplicate files to delete.")
+    if not arquivos_para_deletar:
+        log("Nenhum arquivo duplicado para deletar.")
         return
 
-    if dry_run:
-        log("\n[PREVIEW MODE] No files were deleted.")
-        log("Pass --delete to execute actual deletion.")
+    if apenas_simulacao:
+        log("\n[MODO DE PRÉVIA] Nenhum arquivo foi deletado.")
+        log("Passe a opção --deletar para executar a exclusão real.")
     else:
-        log(f"\nDeleting {len(files_to_delete)} duplicate files...")
-        deleted_count = 0
-        failed_count = 0
-        for p in files_to_delete:
+        log(f"\nExcluindo {len(arquivos_para_deletar)} arquivos duplicados...")
+        deletados_com_sucesso = 0
+        falhas = 0
+        for p in arquivos_para_deletar:
             try:
                 p.unlink()
-                deleted_count += 1
+                deletados_com_sucesso += 1
             except Exception as e:
-                failed_count += 1
-                log(f"Failed to delete {p}: {e}")
-        log(f"\nSuccessfully deleted {deleted_count} files ({bytes_to_freed / (1024**3):.2f} GB freed).")
+                falhas += 1
+                log(f"Falha ao deletar {p}: {e}")
+        log(f"\nExclusão concluída! {deletados_com_sucesso} arquivos deletados com sucesso ({bytes_para_liberar / (1024**3):.2f} GB liberados).")
 
 def main():
     if len(sys.argv) < 2:
-        log("Usage: python main.py <target_directory> [--delete]")
-        log("Example: python main.py C:\\Users\\abobi\\Videos\\recu_organizado --delete")
+        log("Uso: python main.py <diretorio_alvo> [--deletar]")
+        log("Exemplo: python main.py C:\\Users\\abobi\\Videos\\recu_organizado --deletar")
         sys.exit(1)
 
-    target = Path(sys.argv[1])
-    execute_deletion = "--delete" in sys.argv
-    deduplicate_directory(target, dry_run=not execute_deletion)
+    alvo = Path(sys.argv[1])
+    executar_deletacao = "--deletar" in sys.argv or "--delete" in sys.argv
+    desduplicar_diretorio(alvo, apenas_simulacao=not executar_deletacao)
 
 if __name__ == "__main__":
     main()

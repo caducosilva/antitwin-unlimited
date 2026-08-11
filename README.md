@@ -1,101 +1,101 @@
 # AntiTwin Unlimited 🚀
 
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
-![Python Version](https://img.shields.io/badge/python-3.8%2B-blue.svg)
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)
+![Licença: MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-yellow.svg)
+![Versão Python](https://img.shields.io/badge/python-3.8%2B-blue.svg)
+![Plataforma](https://img.shields.io/badge/plataforma-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)
 
-> **High-Performance, Unlimited Duplicate File Finder & Remover**  
-> *Author: Carlos Eduardo*
-
----
-
-## 📌 Overview
-
-**AntiTwin Unlimited** is a modern, ultra-fast, multi-threaded duplicate file detection and removal tool designed to overcome legacy software limitations. 
-
-Unlike traditional tools (such as classic Anti-Twin) which enforce strict 1,000-file batch limits and slow down on large datasets, **AntiTwin Unlimited** processes **100,000+ files and hundreds of gigabytes in a single pass** with zero batch limits and 100% byte-accurate precision.
+> **Motor de Busca e Remoção de Arquivos Duplicados de Alta Performance (Sem Limites)**  
+> *Autor: Carlos Eduardo*
 
 ---
 
-## ✨ Features
+## 📌 Visão Geral
 
-- ⚡ **Zero File Batch Limits:** Scan and clean 10,000, 50,000, or 100,000+ files in one single execution.
-- 🎯 **100% Byte-Accurate Verification:** Uses a 3-stage filtering pipeline (`Exact Size` → `64KB Header Hash` → `Full MD5 Hash`) guaranteeing **0% false positives**.
-- 🚀 **Multi-Threaded Parallel Processing:** Leverages multi-core CPUs and SSD NVMe speeds to read and verify hundreds of files per second.
-- 🛡️ **Smart File Selection:** Automatically preserves original files (e.g., `image.png`) while identifying numbered redundant copies (e.g., `image_1.png`, `image_2.png`) for deletion.
-- 🔍 **Preview Mode (Dry Run):** Inspect total duplicates and space savings before performing actual file deletions.
-- 💻 **Cross-Platform & Lightweight:** Zero external dependencies (uses standard Python libraries).
+O **AntiTwin Unlimited** é uma ferramenta moderna, ultra-rápida e multi-thread desenvolvida para superar as limitações dos softwares antigos de desduplicação de arquivos.
+
+Ao contrário de softwares legados (como o Anti-Twin clássico), que possuem uma limitação rígida de processar no máximo 1.000 arquivos por vez e travam em grandes volumes de dados, o **AntiTwin Unlimited** é capaz de analisar **100.000+ arquivos e centenas de gigabytes em uma única execução**, com 0% de limitação em lote e 100% de precisão byte a byte.
 
 ---
 
-## ⚡ 3-Stage High Performance Pipeline
+## ✨ Funcionalidades
+
+- ⚡ **Sem Limites de Arquivos:** Analise e limpe 10.000, 50.000 ou 100.000+ arquivos de uma só vez.
+- 🎯 **Verificação 100% Exata Byte a Byte:** Utiliza um pipeline de filtragem em 3 fases (`Tamanho Exato` → `Hash do Cabeçalho 64KB` → `Hash Completo MD5`) garantindo **0% de falsos positivos**.
+- 🚀 **Processamento Paralelo Multi-Thread:** Aproveita todos os núcleos do processador e a velocidade de SSDs NVMe para ler centenas de arquivos por segundo.
+- 🛡️ **Seleção Inteligente do Arquivo Original:** Preserva automaticamente o arquivo original (ex: `foto.jpg`) enquanto identifica e marca apenas as cópias repetidas/numeradas (ex: `foto_1.jpg`, `foto_2.jpg`) para exclusão.
+- 🔍 **Modo de Prévia (Simulação Segura):** Permite inspecionar o número de duplicados e o total de gigabytes que serão liberados antes de realizar qualquer exclusão.
+- 💻 **Leve e Multi-Plataforma:** Sem dependências externas complexas (utiliza bibliotecas nativas do Python).
+
+---
+
+## ⚡ Fluxo de Processamento em 3 Fases
 
 ```
-  [ All Files ]
-        │
-        ▼
-   Stage 1: Group by Exact Byte Size (Discards ~95% of unique files instantly)
-        │
-        ▼
-   Stage 2: 64KB Parallel Header Hash Check (Discards size-matching non-duplicates)
-        │
-        ▼
-   Stage 3: Full MD5 Hash Verification (100% Byte-Accurate Duplicate Clusters)
-        │
-        ▼
-  [ Delete Redundant Duplicates & Reclaim Space ]
+  [ Todos os Arquivos ]
+           │
+           ▼
+   Fase 1: Agrupamento por Tamanho Exato em Bytes (Descarta ~95% dos arquivos únicos instantaneamente)
+           │
+           ▼
+   Fase 2: Hash do Cabeçalho de 64KB em Paralelo (Filtra arquivos de mesmo tamanho que possuem conteúdos diferentes)
+           │
+           ▼
+   Fase 3: Hash Completo MD5 (Garante a correspondência byte a byte dos grupos duplicados)
+           │
+           ▼
+  [ Remoção dos Duplicados Redundantes & Recuperação de Espaço em Disco ]
 ```
 
 ---
 
-## 🚀 Benchmark & Performance
+## 🚀 Teste Real de Desempenho (Benchmark)
 
-Tested on a recovery dataset of **76,608 files (82.34 GB)**:
+Testado em uma estrutura real de recuperação com **76.608 arquivos (82,34 GB)**:
 
-| Metric | Legacy Anti-Twin | AntiTwin Unlimited |
+| Métrica | Anti-Twin Antigo | AntiTwin Unlimited |
 | :--- | :---: | :---: |
-| **Max Batch Limit** | 1,000 files / run | **UNLIMITED** |
-| **Scanned Files** | 76,608 files | **76,608 files** |
-| **Duplicates Deleted** | 1,000 (Requires 32 manual runs) | **31,424 files deleted in 1 pass** |
-| **Space Reclaimed** | ~0.8 GB per run | **24.69 GB Freed Instantly** |
-| **False Positives** | Risk of RAM crash | **0% (Verified)** |
+| **Limite Máximo por Execução** | 1.000 arquivos / vez | **ILIMITADO** |
+| **Arquivos Analisados** | 76.608 arquivos | **76.608 arquivos** |
+| **Duplicados Eliminados** | 1.000 (Exigia 32 execuções manuais) | **31.424 arquivos eliminados de 1ª vez** |
+| **Espaço Liberado** | ~0,8 GB por vez | **24,69 GB Liberados Instantaneamente** |
+| **Falsos Positivos** | Risco de travamento por RAM | **0% (100% Verificado)** |
 
 ---
 
-## 📦 Installation
+## 📦 Instalação
 
-No complex installation or external packages required!
+Não é necessária nenhuma instalação complexa:
 
 ```bash
-git clone https://github.com/carloseduardo/antitwin-unlimited.git
+git clone https://github.com/caducosilva/antitwin-unlimited.git
 cd antitwin-unlimited
 ```
 
 ---
 
-## 💻 Usage
+## 💻 Como Usar
 
-### 1. Preview Mode (Dry Run - Safe Simulation)
-Scans the target directory and reports potential duplicate counts and space savings without deleting any files:
-
-```bash
-python main.py "C:\Path\To\Your\Folder"
-```
-
-### 2. Delete Mode (Unlimited Execution)
-Scans and automatically deletes all duplicate files in a single pass:
+### 1. Modo de Prévia (Simulação Segura)
+Analisa a pasta informada e gera o relatório do total de duplicados e espaço a ser liberado **sem apagar nenhum arquivo**:
 
 ```bash
-python main.py "C:\Path\To\Your\Folder" --delete
+python main.py "C:\Caminho\Para\Sua\Pasta"
 ```
 
-### 3. One-Click Batch Launcher (Windows)
-Double-click `AntiTwin_Unlimited.bat` to launch the interactive prompt, drag and drop any folder, and execute!
+### 2. Modo de Exclusão (Execução Ilimitada)
+Analisa e apaga **todos os arquivos duplicados de uma só vez**:
+
+```bash
+python main.py "C:\Caminho\Para\Sua\Pasta" --deletar
+```
+
+### 3. Lançador de 1-Clique para Windows
+Dê dois cliques no arquivo `AntiTwin_Unlimited.bat`, cole ou arraste a pasta desejada para a janela e escolha a opção desejada!
 
 ---
 
-## 📜 License
+## 📜 Licença
 
-Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for more information.
+Distribuído sob a **Licença MIT**. Veja o arquivo [`LICENSE`](LICENSE) para mais detalhes.
 
 Copyright (c) 2026 **Carlos Eduardo**
