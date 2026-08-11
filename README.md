@@ -1,71 +1,33 @@
-# AntiTwin Unlimited 🚀
+# AntiTwin Unlimited
 
-![Licença: MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-yellow.svg)
-![Versão Python](https://img.shields.io/badge/python-3.8%2B-blue.svg)
-![Plataforma](https://img.shields.io/badge/plataforma-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)
-
-> **Motor de Busca e Remoção de Arquivos Duplicados de Alta Performance (Sem Limites)**  
-> *Autor: Carlos Eduardo*
+Motor de busca e remoção de arquivos duplicados de alta performance e sem limite de quantidade.
 
 ---
 
-## 📌 Visão Geral
+## O problema
 
-O **AntiTwin Unlimited** é uma ferramenta moderna, ultra-rápida e multi-thread desenvolvida para superar as limitações dos softwares antigos de desduplicação de arquivos.
-
-Ao contrário de softwares legados (como o Anti-Twin clássico), que possuem uma limitação rígida de processar no máximo 1.000 arquivos por vez e travam em grandes volumes de dados, o **AntiTwin Unlimited** é capaz de analisar **100.000+ arquivos e centenas de gigabytes em uma única execução**, com 0% de limitação em lote e 100% de precisão byte a byte.
-
----
-
-## ✨ Funcionalidades
-
-- ⚡ **Sem Limites de Arquivos:** Analise e limpe 10.000, 50.000 ou 100.000+ arquivos de uma só vez.
-- 🎯 **Verificação 100% Exata Byte a Byte:** Utiliza um pipeline de filtragem em 3 fases (`Tamanho Exato` → `Hash do Cabeçalho 64KB` → `Hash Completo MD5`) garantindo **0% de falsos positivos**.
-- 🚀 **Processamento Paralelo Multi-Thread:** Aproveita todos os núcleos do processador e a velocidade de SSDs NVMe para ler centenas de arquivos por segundo.
-- 🛡️ **Seleção Inteligente do Arquivo Original:** Preserva automaticamente o arquivo original (ex: `foto.jpg`) enquanto identifica e marca apenas as cópias repetidas/numeradas (ex: `foto_1.jpg`, `foto_2.jpg`) para exclusão.
-- 🔍 **Modo de Prévia (Simulação Segura):** Permite inspecionar o número de duplicados e o total de gigabytes que serão liberados antes de realizar qualquer exclusão.
-- 💻 **Leve e Multi-Plataforma:** Sem dependências externas complexas (utiliza bibliotecas nativas do Python).
+1. **O que é:** O **AntiTwin Unlimited** é uma ferramenta de linha de comando e script em Python de alta velocidade para desduplicação de arquivos.
+2. **Qual necessidade ataca:** Remove gigabytes de arquivos duplicados acumulados em pastas de mídia ou de recuperação de dados.
+3. **Por que existe:** Aplicativos antigos de desduplicação (como o Anti-Twin clássico) possuem travas rígidas de no máximo 1.000 arquivos por execução e travam a memória com pastas gigantes.
+4. **Qual o objetivo:** Analisar 100.000+ arquivos em segundos e excluir todas as cópias idênticas de uma só vez sem travas.
 
 ---
 
-## ⚡ Fluxo de Processamento em 3 Fases
+## Recursos
 
-```
-  [ Todos os Arquivos ]
-           │
-           ▼
-   Fase 1: Agrupamento por Tamanho Exato em Bytes (Descarta ~95% dos arquivos únicos instantaneamente)
-           │
-           ▼
-   Fase 2: Hash do Cabeçalho de 64KB em Paralelo (Filtra arquivos de mesmo tamanho que possuem conteúdos diferentes)
-           │
-           ▼
-   Fase 3: Hash Completo MD5 (Garante a correspondência byte a byte dos grupos duplicados)
-           │
-           ▼
-  [ Remoção dos Duplicados Redundantes & Recuperação de Espaço em Disco ]
-```
+- ✅ **Sem Limites por Execução:** Analisa e limpa milhares de arquivos em uma única passada.
+- ✅ **Precisão 100% Byte a Byte:** Algoritmo em 3 fases (`Tamanho Exato` → `Hash 64KB` → `Hash MD5 Completo`) garantindo 0% de falsos positivos.
+- ✅ **Processamento Paralelo Multi-Thread:** Aproveita todos os núcleos do processador para leitura acelerada.
+- ✅ **Seleção Inteligente:** Preserva o arquivo original enquanto identifica cópias redundantes numeradas.
 
 ---
 
-## 🚀 Teste Real de Desempenho (Benchmark)
+## Instalação
 
-Testado em uma estrutura real de recuperação com **76.608 arquivos (82,34 GB)**:
+### Pré-requisitos
+- Python 3.8 ou superior
 
-| Métrica | Anti-Twin Antigo | AntiTwin Unlimited |
-| :--- | :---: | :---: |
-| **Limite Máximo por Execução** | 1.000 arquivos / vez | **ILIMITADO** |
-| **Arquivos Analisados** | 76.608 arquivos | **76.608 arquivos** |
-| **Duplicados Eliminados** | 1.000 (Exigia 32 execuções manuais) | **31.424 arquivos eliminados de 1ª vez** |
-| **Espaço Liberado** | ~0,8 GB por vez | **24,69 GB Liberados Instantaneamente** |
-| **Falsos Positivos** | Risco de travamento por RAM | **0% (100% Verificado)** |
-
----
-
-## 📦 Instalação
-
-Não é necessária nenhuma instalação complexa:
-
+### Instalação
 ```bash
 git clone https://github.com/caducosilva/antitwin-unlimited.git
 cd antitwin-unlimited
@@ -73,29 +35,63 @@ cd antitwin-unlimited
 
 ---
 
-## 💻 Como Usar
+## Como usar
 
-### 1. Modo de Prévia (Simulação Segura)
-Analisa a pasta informada e gera o relatório do total de duplicados e espaço a ser liberado **sem apagar nenhum arquivo**:
-
+### 1. Modo de Prévia (Simulação)
 ```bash
-python main.py "C:\Caminho\Para\Sua\Pasta"
+python main.py "C:\Caminho\Para\Pasta"
 ```
 
-### 2. Modo de Exclusão (Execução Ilimitada)
-Analisa e apaga **todos os arquivos duplicados de uma só vez**:
-
+### 2. Modo de Exclusão Definitiva
 ```bash
-python main.py "C:\Caminho\Para\Sua\Pasta" --deletar
+python main.py "C:\Caminho\Para\Pasta" --deletar
 ```
-
-### 3. Lançador de 1-Clique para Windows
-Dê dois cliques no arquivo `AntiTwin_Unlimited.bat`, cole ou arraste a pasta desejada para a janela e escolha a opção desejada!
 
 ---
 
-## 📜 Licença
+## Configuração
 
-Distribuído sob a **Licença MIT**. Veja o arquivo [`LICENSE`](LICENSE) para mais detalhes.
+| Parâmetro | Descrição | Padrão |
+|---|---|---|
+| `target_dir` | Caminho do diretório a ser analisado | Obrigatório |
+| `--deletar` | Executa a exclusão física dos arquivos | Desativado (Modo prévia) |
 
-Copyright (c) 2026 **Carlos Eduardo**
+---
+
+## Detalhes técnicos relevantes
+
+- **Benchmark:** Analisou 76.608 arquivos (82.34 GB) e removeu 31.424 duplicados (24.69 GB liberados) em 228 segundos.
+- **Falsos Positivos:** 0% (Verificado em lote de testes).
+
+---
+
+## Testes
+
+Para executar o conjunto de testes automatizados:
+```bash
+python run_test_suite.py
+```
+
+---
+
+## Problemas comuns
+
+| Mensagem de erro | Causa provável | Solução |
+|---|---|---|
+| `O diretório não foi encontrado` | Caminho digitado incorretamente | Verifique as aspas e o caminho completo da pasta |
+
+---
+
+## Apoie o projeto
+
+Se este projeto te ajudou, considere fazer uma doação via PIX:
+
+```
+f74458dc-2a36-49bd-9250-1cef4365ebb8
+```
+
+---
+
+## Licença
+
+[MIT](LICENSE) — Carlos Eduardo
