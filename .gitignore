@@ -43,3 +43,7 @@ venv.bak/
 # Windows system files
 Thumbs.db
 Desktop.ini
+
+# Gerados pelo programa
+logs/
+saida/

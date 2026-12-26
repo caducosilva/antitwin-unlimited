@@ -1,101 +1,97 @@
-# AntiTwin Unlimited 🚀
+![AntiTwin Unlimited](documentacao/imagens/capa.png)
 
-![Licença: MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-yellow.svg)
-![Versão Python](https://img.shields.io/badge/python-3.8%2B-blue.svg)
-![Plataforma](https://img.shields.io/badge/plataforma-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)
+# AntiTwin Unlimited
 
-> **Motor de Busca e Remoção de Arquivos Duplicados de Alta Performance (Sem Limites)**  
-> *Autor: Carlos Eduardo*
+Encontra arquivos duplicados em pastas de qualquer tamanho. Primeiro mostra; só apaga quando você confirma, e confere cada cópia byte a byte antes.
 
----
+| | |
+| :-- | :-- |
+| Linguagem | Python 3.10 ou mais novo, sem instalar mais nada |
+| Sistema | Windows, Linux e macOS |
+| Entrega | Lista em CSV com o arquivo mantido e a cópia |
+| Licença | [MIT](LICENSE) |
 
-## 📌 Visão Geral
+## Por que existe
 
-O **AntiTwin Unlimited** é uma ferramenta moderna, ultra-rápida e multi-thread desenvolvida para superar as limitações dos softwares antigos de desduplicação de arquivos.
+O Anti-Twin clássico processa 1.000 arquivos por vez. Em uma recuperação de disco com 76.608 arquivos (82,34 GB), seriam 32 rodadas à mão. A primeira versão deste programa fez em uma: 31.424 cópias, 24,69 GB liberados.
 
-Ao contrário de softwares legados (como o Anti-Twin clássico), que possuem uma limitação rígida de processar no máximo 1.000 arquivos por vez e travam em grandes volumes de dados, o **AntiTwin Unlimited** é capaz de analisar **100.000+ arquivos e centenas de gigabytes em uma única execução**, com 0% de limitação em lote e 100% de precisão byte a byte.
+## Usar
 
----
-
-## ✨ Funcionalidades
-
-- ⚡ **Sem Limites de Arquivos:** Analise e limpe 10.000, 50.000 ou 100.000+ arquivos de uma só vez.
-- 🎯 **Verificação 100% Exata Byte a Byte:** Utiliza um pipeline de filtragem em 3 fases (`Tamanho Exato` → `Hash do Cabeçalho 64KB` → `Hash Completo MD5`) garantindo **0% de falsos positivos**.
-- 🚀 **Processamento Paralelo Multi-Thread:** Aproveita todos os núcleos do processador e a velocidade de SSDs NVMe para ler centenas de arquivos por segundo.
-- 🛡️ **Seleção Inteligente do Arquivo Original:** Preserva automaticamente o arquivo original (ex: `foto.jpg`) enquanto identifica e marca apenas as cópias repetidas/numeradas (ex: `foto_1.jpg`, `foto_2.jpg`) para exclusão.
-- 🔍 **Modo de Prévia (Simulação Segura):** Permite inspecionar o número de duplicados e o total de gigabytes que serão liberados antes de realizar qualquer exclusão.
-- 💻 **Leve e Multi-Plataforma:** Sem dependências externas complexas (utiliza bibliotecas nativas do Python).
-
----
-
-## ⚡ Fluxo de Processamento em 3 Fases
-
-```
-  [ Todos os Arquivos ]
-           │
-           ▼
-   Fase 1: Agrupamento por Tamanho Exato em Bytes (Descarta ~95% dos arquivos únicos instantaneamente)
-           │
-           ▼
-   Fase 2: Hash do Cabeçalho de 64KB em Paralelo (Filtra arquivos de mesmo tamanho que possuem conteúdos diferentes)
-           │
-           ▼
-   Fase 3: Hash Completo MD5 (Garante a correspondência byte a byte dos grupos duplicados)
-           │
-           ▼
-  [ Remoção dos Duplicados Redundantes & Recuperação de Espaço em Disco ]
-```
-
----
-
-## 🚀 Teste Real de Desempenho (Benchmark)
-
-Testado em uma estrutura real de recuperação com **76.608 arquivos (82,34 GB)**:
-
-| Métrica | Anti-Twin Antigo | AntiTwin Unlimited |
-| :--- | :---: | :---: |
-| **Limite Máximo por Execução** | 1.000 arquivos / vez | **ILIMITADO** |
-| **Arquivos Analisados** | 76.608 arquivos | **76.608 arquivos** |
-| **Duplicados Eliminados** | 1.000 (Exigia 32 execuções manuais) | **31.424 arquivos eliminados de 1ª vez** |
-| **Espaço Liberado** | ~0,8 GB por vez | **24,69 GB Liberados Instantaneamente** |
-| **Falsos Positivos** | Risco de travamento por RAM | **0% (100% Verificado)** |
-
----
-
-## 📦 Instalação
-
-Não é necessária nenhuma instalação complexa:
+No Windows, dê dois cliques em `AntiTwin_Unlimited.bat` ou arraste a pasta para cima dele. Pelo terminal:
 
 ```bash
 git clone https://github.com/caducosilva/antitwin-unlimited.git
 cd antitwin-unlimited
+python scripts/antitwin_unlimited.py "D:\Fotos"             # só mostra
+python scripts/antitwin_unlimited.py "D:\Fotos" --deletar   # apaga as cópias
 ```
 
----
+> A exclusão é definitiva, não passa pela Lixeira. Rode sem `--deletar` primeiro e confira o CSV em `saida/`.
 
-## 💻 Como Usar
+## Como funciona
 
-### 1. Modo de Prévia (Simulação Segura)
-Analisa a pasta informada e gera o relatório do total de duplicados e espaço a ser liberado **sem apagar nenhum arquivo**:
-
-```bash
-python main.py "C:\Caminho\Para\Sua\Pasta"
+```text
+ TODOS OS ARQUIVOS
+        |
+        v
+ 1. mesmo tamanho?            descarta a maioria sem abrir nada
+        |
+        v
+ 2. mesmo começo (64 KB)?     leitura rápida, em paralelo
+        |
+        v
+ 3. mesmo conteúdo inteiro?   hash do arquivo todo
+        |
+        v
+ lista em CSV  ---- sem --deletar, termina aqui
+        |
+        v
+ 4. compara byte a byte com o que fica  --->  apaga a cópia
 ```
 
-### 2. Modo de Exclusão (Execução Ilimitada)
-Analisa e apaga **todos os arquivos duplicados de uma só vez**:
+## Regras
 
-```bash
-python main.py "C:\Caminho\Para\Sua\Pasta" --deletar
+| Nº | Regra |
+| :-: | :-- |
+| R01 | Sem `--deletar`, nada é apagado |
+| R02 | Fica o arquivo sem nome de cópia (`foto.jpg` em vez de `foto_1.jpg`, `foto (2).jpg` ou `foto - Copia.jpg`) |
+| R03 | No empate, fica o de caminho mais curto e depois o mais antigo |
+| R04 | Atalhos simbólicos são ignorados, para nunca apagar o arquivo de verdade |
+| R05 | Arquivos que já dividem o mesmo espaço no disco (links físicos) não contam como cópia |
+| R06 | Arquivos vazios são ignorados |
+| R07 | Se o conteúdo mudou durante a análise, o arquivo é mantido |
+
+## Códigos de saída
+
+| Código | Significa |
+| :-: | :-- |
+| `0` | Encontrou duplicados (e apagou, se foi pedido) |
+| `1` | Erro, ou alguma cópia não pôde ser apagada |
+| `2` | Nenhum duplicado |
+
+Cada execução fica registrada em `logs/`, um arquivo por computador e por dia.
+
+## Estrutura
+
+```text
+antitwin-unlimited/
+  AntiTwin_Unlimited.bat           atalho para o Windows
+  scripts/antitwin_unlimited.py    o programa
+  scripts/registro.py              log
+  testes/                          8 testes com arquivos reais
 ```
 
-### 3. Lançador de 1-Clique para Windows
-Dê dois cliques no arquivo `AntiTwin_Unlimited.bat`, cole ou arraste a pasta desejada para a janela e escolha a opção desejada!
+Para testar: `python -m unittest discover testes`
 
----
+## Histórico
 
-## 📜 Licença
+| Versão | Data | Mudança |
+| :-- | :-- | :-- |
+| 2.0.0 | 26/12/2026 | Corrige a perda de arquivo quando havia atalho simbólico na pasta. Conferência byte a byte antes de apagar, lista em CSV, log, códigos de saída e testes. O programa mudou de `main.py` para `scripts/antitwin_unlimited.py` |
+| 1.0.0 | 11/08/2026 | Primeira versão |
 
-Distribuído sob a **Licença MIT**. Veja o arquivo [`LICENSE`](LICENSE) para mais detalhes.
+## Apoie
 
-Copyright (c) 2026 **Carlos Eduardo**
+Se ajudou, um Pix é bem-vindo: `f74458dc-2a36-49bd-9250-1cef4365ebb8`
+
+Feito por [Carlos Eduardo](https://github.com/caducosilva), sob licença [MIT](LICENSE).
